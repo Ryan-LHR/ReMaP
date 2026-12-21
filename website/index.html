@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ReMaP uses a pretrained foundation model as a reference to prioritize DNN test inputs.">
+  <title>ReMaP | From Self-Assessment to Reference Guidance: Test Input Prioritization for DNNs with Foundation Models</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="wordmark" aria-hidden="true">Re<span>MaP</span></p>
+      <h1 class="paper-title">From Self-Assessment to Reference Guidance</h1>
+      <p class="paper-subtitle">Test Input Prioritization for DNNs with Foundation Models</p>
+      <p class="venue">Reference Model Audited Prioritization</p>
+      <div class="authors">
+        <span>Haoran Li<sup>1</sup></span>
+        <span>Entong Liu<sup>2</sup></span>
+        <span>Shihai Wang<sup>1</sup></span>
+        <span>Jialuo Chen<sup>3</sup></span>
+        <span>Guiren Zhan<sup>1</sup></span>
+        <span>Wenjing Zhu<sup>1</sup></span>
+        <span>Jiahou Li<sup>1</sup></span>
+        <span>Lunjie Gao<sup>1</sup></span>
+      </div>
+      <p class="affiliations"><sup>1</sup> Beihang University &nbsp; <sup>2</sup> Hong Kong Metropolitan University &nbsp; <sup>3</sup> Zhejiang University</p>
+      <div class="actions">
+        <a href="https://github.com/Ryan-LHR/ReMaP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>Code</a>
+        <a href="https://huggingface.co/datasets/haoran1999/ReMaP-Reproducibility-Resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Hugging Face</a>
+      </div>
+      <nav class="hero-nav" aria-label="On this page">
+        <a href="#highlights">Highlights</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#benchmarks">Evaluation</a>
+        <a href="#results">Results</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </div>
+</header>
+<main id="main"><div class="wrap">
+
+
+<section class="teaser" id="overview" aria-labelledby="overview-title">
+  <h2 id="overview-title">When can a second model improve test input prioritization?</h2>
+  <p>A model can be confident about a wrong prediction when its feature space misses distinctions important to the task. ReMaP checks the same prediction using a pretrained foundation model and weights that reference signal by its reliability.</p>
+  <figure class="paper-figure">
+  <a class="figure-frame" href="assets/workflow.png" title="Open the full-size figure">
+    <img src="assets/workflow.png" width="2450" height="961" alt="The ReMaP workflow, including dataset preparation, global and within-class geometry adaptation, per-space ambiguity scores, and reliability-guided fusion.">
+  </a>
+  <figcaption><strong>ReMaP at a glance.</strong> Blue shows the model under test. Green shows how the reference features are adapted and how their reliability is assessed before fusion.</figcaption>
+</figure>
+</section>
+
+<section id="highlights" aria-labelledby="highlights-title">
+  <h2 class="section-heading" id="highlights-title">Highlights</h2>
+  <ul class="method-list">
+  <li><strong>A complementary reference.</strong> ReMaP evaluates each prediction in both the model-under-test space and the adapted foundation-model space.</li>
+  <li><strong>Task-aware feature geometry.</strong> Cross-space alignment and within-class isotropization adapt general-purpose reference features to the class distinctions needed for the testing task.</li>
+  <li><strong>Reliability-guided fusion.</strong> The reference contribution is determined by its classification accuracy on a held-out subset of the training data.</li>
+  <li><strong>Performance across modalities.</strong> ReMaP achieves the highest APFD in 16 of 17 evaluation settings across images, point clouds, and audio.</li>
+</ul>
+</section>
+
+<section id="abstract" aria-labelledby="abstract-title">
+  <h2 class="section-heading" id="abstract-title">Abstract</h2>
+  <p>Modern AI-enabled software increasingly relies on predictions produced by deep neural networks (DNNs). However, misclassifications remain difficult to eliminate and can compromise reliability in practical deployment. Systematic DNN testing is therefore essential. With limited labeling budgets, test input prioritization directs testing effort toward unlabeled inputs that are more likely to induce failures. However, existing methods typically derive self-assessment signals only from the model under test (DUT). Exclusive reliance on the DUT makes self-assessment signals dependent on its learned representation patterns. The representational capacity of a single model may be insufficient for all discriminative requirements of the target task, resulting in blind spots in self-assessment. <strong>Such blind spots typically lead to underestimation of the uncertainty of inputs likely to induce failures, thereby lowering their testing priority.</strong></p>
+  <p>To address these limitations, we propose ReMaP (<strong>Re</strong>ference <strong>M</strong>odel <strong>a</strong>udited <strong>P</strong>rioritization), which introduces information from a pretrained foundation model (FM) to complement DUT self-assessment. To adapt FM feature representations to the class distinctions required by the target classification task, ReMaP adjusts the feature geometry at global and within-class levels. <strong>The uncertainty of each DUT prediction is estimated separately in the self-assessment and adapted reference spaces.</strong> Finally, reference-side uncertainty is integrated with self-assessment uncertainty according to reference classification reliability to yield the final prioritization score. Across seven datasets spanning three modalities and nominal, corrupted, and adversarial scenarios, ReMaP achieves <strong>the highest APFD in 16 of 17 settings</strong>, with relative APFD improvements of 7.0%–54.8% over the strongest baselines. Moreover, our proposed method achieves superior test input selection under fixed labeling budgets. These results demonstrate that this study offers a new perspective on test input prioritization by reframing it as uncertainty calibration guided by foundation models.</p>
+</section>
+
+<section id="method" aria-labelledby="method-title">
+  <h2 class="section-heading" id="method-title">How ReMaP works</h2>
+  <p>ReMaP uses the geometry of the model under test (DUT) to adapt a pretrained reference model (RM), compares uncertainty in the two feature spaces, and fuses the scores according to reference reliability.</p>
+
+  <h3 class="subheading">Reference geometry adaptation</h3>
+  <p><strong>Cross-space alignment.</strong> A ridge map <em>W</em> transfers structure from paired DUT and RM representations. The projected DUT covariance defines a task-guided covariance target <em>S</em> in the reference space.</p>
+  <div class="equation"><math display="block" aria-label="Ridge regression maps paired DUT and reference features"><mrow><mi>W</mi><mo>=</mo><mi mathvariant="normal">arg</mi><munder><mi mathvariant="normal">min</mi><mi>W</mi></munder><mrow><msubsup><mrow><mo>‖</mo><mrow><msub><mi>Z</mi><mi mathvariant="normal">DUT</mi></msub><mi>W</mi><mo>−</mo><msub><mi>Z</mi><mi mathvariant="normal">RM</mi></msub></mrow><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><msubsup><mrow><mo>‖</mo><mi>W</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup></mrow></mrow></math></div>
+  <div class="equation"><math display="block" aria-label="Task-guided covariance S"><mrow><mi>S</mi><mo>=</mo><msup><mi>W</mi><mo>⊤</mo></msup><msub><mi>Σ</mi><mi mathvariant="normal">DUT</mi></msub><mi>W</mi></mrow></math></div>
+  <p>After trace normalization of <em>S</em>, the alignment strength <em>ω</em> interpolates between the identity and a covariance-matching transform.</p>
+  <div class="equation"><math display="block" aria-label="Cross-space alignment matrix M omega"><mrow><msub><mi>M</mi><mi>ω</mi></msub><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>ω</mi><mo>)</mo></mrow><mi>I</mi><mo>+</mo><mi>ω</mi><msup><msub><mi>Σ</mi><mi mathvariant="normal">RM</mi></msub><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msup><msup><mover accent="true"><mi>S</mi><mo>~</mo></mover><mfrac><mn>1</mn><mn>2</mn></mfrac></msup></mrow></math></div>
+  <p><strong>Within-class isotropization.</strong> A regularized whitening transform reweights directions using the trace-normalized within-class covariance. ReMaP applies it to the aligned RM features, then normalizes the transformed representations.</p>
+  <div class="equation"><math display="block" aria-label="Regularized within-class isotropization matrix M beta"><mrow><msub><mi>M</mi><mi>β</mi></msub><mo>=</mo><msup><mrow><mo>[</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>β</mi><mo>)</mo><mi>I</mi><mo>+</mo><mi>β</mi><mover accent="true"><msub><mi>Σ</mi><mi mathvariant="normal">w</mi></msub><mo>~</mo></mover><mo>]</mo></mrow><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msup></mrow></math></div>
+
+  <h3 class="subheading">Per-space uncertainty estimation</h3>
+  <p>In each feature space, class-conditional K-nearest-neighbor density estimates and class priors define the posterior for every class. The ambiguity score compares the strongest competitor to the label predicted by the DUT.</p>
+  <div class="equation"><math display="block" aria-label="Class-conditional posterior from KNN density and class prior"><mrow><mrow><mover accent="true"><mi>P</mi><mo>^</mo></mover><mo>(</mo><mi>y</mi><mo>=</mo><mi>c</mi><mo>|</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo>(</mo><mi>z</mi><mo>|</mo><mi>c</mi><mo>)</mo></mrow><msub><mi>π</mi><mi>c</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>c′</mi><mo>∈</mo><mi>𝒴</mi></mrow></munder><mrow><mover accent="true"><mi>f</mi><mo>^</mo></mover><mo>(</mo><mi>z</mi><mo>|</mo><mi>c′</mi><mo>)</mo></mrow><msub><mi>π</mi><mi>c′</mi></msub></mrow></mfrac></mrow></math></div>
+  <div class="equation"><math display="block" aria-label="Ambiguity is the strongest competing posterior divided by the predicted class posterior"><mrow><mrow><msub><mi>s</mi><mi mathvariant="normal">amb</mi></msub><mo>(</mo><mi>z</mi><mo>;</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mover accent="true"><mi>P</mi><mo>^</mo></mover><mo>(</mo><mi>y</mi><mo>=</mo><msup><mi>c</mi><mo>*</mo></msup><mo>|</mo><mi>z</mi><mo>)</mo></mrow><mrow><mover accent="true"><mi>P</mi><mo>^</mo></mover><mo>(</mo><mi>y</mi><mo>=</mo><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>|</mo><mi>z</mi><mo>)</mo></mrow></mfrac></mrow></math></div>
+  <p>The log ambiguity gives one uncertainty estimate from the DUT space and another from the adapted reference space. Both estimates assess the same DUT prediction.</p>
+  <div class="equation"><math display="block" aria-label="Per-space uncertainty is the log ambiguity for the DUT prediction"><mrow><mrow><msub><mi>σ</mi><mi>ℱ</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi mathvariant="normal">log</mi><mrow><msub><mi>s</mi><mi mathvariant="normal">amb</mi></msub><mo>(</mo><mrow><msub><mover accent="true"><mi>z</mi><mo>~</mo></mover><mi>ℱ</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>;</mo><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>)</mo></mrow></mrow></math></div>
+
+  <h3 class="subheading">Reliability-guided fusion</h3>
+  <p>Reference reliability <em>r</em> is the classification accuracy of the reference-space KNN estimator on the evaluation subset of an 80/20 training split. The power <em>p</em> controls how strongly reliability affects the reference weight.</p>
+  <div class="equation"><math display="block" aria-label="Reference reliability is the classification accuracy on the evaluation subset"><mrow><mi>r</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mo>|</mo><msub><mi>𝒟</mi><mi mathvariant="normal">eval</mi></msub><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo><mo>∈</mo><msub><mi>𝒟</mi><mi mathvariant="normal">eval</mi></msub></mrow></munder><mi>𝕀</mi><mo>{</mo><mrow><msubsup><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi mathvariant="normal">RM</mi><mi mathvariant="normal">fit</mi></msubsup><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mo>}</mo></mrow></math></div>
+  <p>ReMaP z-score normalizes the two uncertainty signals over the candidate set, combines them, and prioritizes candidates by descending fused score.</p>
+  <div class="equation"><math display="block" aria-label="Reliability-weighted sum of normalized DUT and reference uncertainty"><mrow><mrow><mi>U</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>τ</mi><mo>)</mo></mrow><mrow><msub><mover accent="true"><mi>σ</mi><mo>~</mo></mover><mi mathvariant="normal">DUT</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi>τ</mi><mrow><msub><mover accent="true"><mi>σ</mi><mo>~</mo></mover><mi mathvariant="normal">RM</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>,</mo><mi>τ</mi><mo>=</mo><msup><mi>r</mi><mi>p</mi></msup></mrow></math></div>
+</section>
+
+<section id="benchmarks" aria-labelledby="benchmarks-title">
+  <h2 class="section-heading" id="benchmarks-title">Evaluation setup</h2>
+  <p>Seven datasets cover images, point clouds, and audio. For the five image datasets, ReMaP uses CLIP ViT-L/14 as a shared reference. Uni3D-B provides point cloud features, and CLAP provides audio features.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Datasets and models used in the evaluation">
+    <table class="setup-table">
+      <caption>Datasets and models used in the evaluation</caption>
+      <thead><tr><th scope="col">Modality</th><th scope="col">Dataset</th><th scope="col">Classes</th><th scope="col">Candidate size</th><th scope="col">Model</th><th scope="col">Test accuracy</th></tr></thead>
+      <tbody>
+<tr><th class="modality" scope="rowgroup" rowspan="5">Image</th><th scope="row">MNIST</th><td>10</td><td>10,000</td><td>LeNet5</td><td>99.03%</td></tr>
+<tr><th scope="row">Fashion-MNIST</th><td>10</td><td>10,000</td><td>ResNet20</td><td>92.47%</td></tr>
+<tr><th scope="row">CIFAR-10</th><td>10</td><td>10,000</td><td>ResNet20</td><td>80.30%</td></tr>
+<tr><th scope="row">SVHN</th><td>10</td><td>26,032</td><td>VGG16</td><td>95.37%</td></tr>
+<tr><th scope="row">ImageNet-100</th><td>100</td><td>5,000</td><td>DeiT</td><td>88.78%</td></tr>
+</tbody>
+<tbody>
+<tr><th class="modality" scope="rowgroup" rowspan="1">Point Cloud</th><th scope="row">ModelNet40</th><td>40</td><td>2,468</td><td>DGCNN</td><td>93.27%</td></tr>
+</tbody>
+<tbody>
+<tr><th class="modality" scope="rowgroup" rowspan="1">Audio</th><th scope="row">ESC-50</th><td>50</td><td>400</td><td>AST</td><td>94.25%</td></tr>
+</tbody>
+    </table>
+  </div>
+  <p class="note">Nominal inputs are evaluated on all seven datasets. Corrupted and adversarial inputs are evaluated on the five image datasets.</p>
+</section>
+
+<section id="results" class="results-index" aria-labelledby="results-title">
+  <h2 class="section-heading" id="results-title">Experimental results</h2>
+  <p>The study measures prioritization quality, fault detection under limited labeling budgets, end-to-end runtime, and the contribution of each design choice.</p>
+  <div class="result-links" aria-label="Jump to a research question"><a href="#rq1">RQ1 - Prioritization</a><a href="#rq2">RQ2 - Selection</a><a href="#rq3">RQ3 - Efficiency</a><a href="#rq4">RQ4 - Ablation study</a></div>
+</section>
+
+<section id="rq1" aria-labelledby="rq1-title">
+  <h2 class="section-heading" id="rq1-title">RQ1 - Test input prioritization</h2>
+  <p>ReMaP achieves the highest average percentage of faults detected (APFD) in 16 of the 17 dataset–condition settings. Its average rank is 1.1.</p>
+  <div class="stat-grid"><div><b>16 / 17</b><span>settings with the highest APFD</span></div><div><b>1.1</b><span>average rank across settings</span></div><div><b>24</b><span>prioritization baselines in the table</span></div></div>
+  <h3 class="subheading">APFD by dataset and input condition</h3>
+  <p class="table-hint">Scroll the table horizontally to see all 17 settings and the comparison summary.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="APFD by dataset and input condition">
+    <table class="result-table">
+      <caption class="sr-only">APFD by dataset and input condition</caption>
+      <thead><tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="7">Nominal</th><th scope="colgroup" colspan="5">Corrupted</th><th scope="colgroup" colspan="5">Adversarial</th><th scope="colgroup" colspan="4">Comparison summary</th></tr><tr><th scope="col">MNIST</th><th scope="col">Fashion</th><th scope="col">CIFAR-10</th><th scope="col">SVHN</th><th scope="col">ImageNet-100</th><th scope="col">ModelNet40</th><th scope="col">ESC-50</th><th scope="col">MNIST</th><th scope="col">Fashion</th><th scope="col">CIFAR-10</th><th scope="col">SVHN</th><th scope="col">ImageNet-100</th><th scope="col">MNIST</th><th scope="col">Fashion</th><th scope="col">CIFAR-10</th><th scope="col">SVHN</th><th scope="col">ImageNet-100</th><th scope="col">Available</th><th scope="col">W/T/L</th><th scope="col">ΔAPFD</th><th scope="col">Rank</th></tr></thead>
+      <tbody>
+<tr class="family"><th colspan="22">Coverage</th></tr>
+<tr><th scope="row">NAC-CTM</th><td>54.184</td><td>31.944</td><td>46.242</td><td>67.048</td><td>67.948</td><td>45.779</td><td>48.103</td><td>47.724</td><td>52.213</td><td>48.190</td><td>69.390</td><td>66.700</td><td>36.249</td><td>63.488</td><td>54.893</td><td><strong>69.396</strong></td><td>67.107</td><td>17/17</td><td>16/0/1</td><td>+29.84</td><td>15.6</td></tr>
+<tr><th scope="row">NAC-CAM</th><td>51.394</td><td>49.929</td><td>50.023</td><td>50.930</td><td>49.652</td><td>51.561</td><td>49.349</td><td>48.916</td><td>49.853</td><td>49.784</td><td>50.277</td><td>49.967</td><td>49.722</td><td>49.904</td><td>50.096</td><td>49.954</td><td>49.931</td><td>17/17</td><td>17/0/0</td><td>+34.86</td><td>19.9</td></tr>
+<tr><th scope="row">KMNC-CTM</th><td>60.363</td><td>50.718</td><td>49.701</td><td>49.741</td><td>52.966</td><td>50.415</td><td>50.364</td><td>41.435</td><td>45.529</td><td>47.770</td><td>45.694</td><td>52.571</td><td>24.550</td><td>26.697</td><td>33.564</td><td>27.506</td><td>54.079</td><td>17/17</td><td>17/0/0</td><td>+40.01</td><td>21.3</td></tr>
+<tr><th scope="row">KMNC-CAM</th><td>42.803</td><td>41.030</td><td>39.700</td><td>–</td><td>–</td><td>48.127</td><td>47.832</td><td>46.512</td><td>46.740</td><td>41.264</td><td>–</td><td>–</td><td>35.609</td><td>54.782</td><td>53.445</td><td>–</td><td>–</td><td>11/17</td><td>11/0/0</td><td>+39.31</td><td>21.0</td></tr>
+<tr class="family"><th colspan="22">Surprise</th></tr>
+<tr><th scope="row">LSA</th><td>58.097</td><td>52.413</td><td>49.744</td><td>49.628</td><td>55.658</td><td>51.476</td><td>47.923</td><td>52.001</td><td>50.653</td><td>49.913</td><td>50.179</td><td>55.473</td><td>49.343</td><td>52.620</td><td>51.180</td><td>49.915</td><td>56.320</td><td>17/17</td><td>17/0/0</td><td>+33.02</td><td>17.8</td></tr>
+<tr><th scope="row">PC-LSA</th><td>48.034</td><td>55.487</td><td>52.955</td><td>49.628</td><td>49.874</td><td>51.476</td><td>47.923</td><td>49.454</td><td>49.975</td><td>52.008</td><td>50.179</td><td>49.930</td><td>50.036</td><td>50.061</td><td>49.992</td><td>49.915</td><td>49.431</td><td>17/17</td><td>17/0/0</td><td>+34.56</td><td>19.6</td></tr>
+<tr><th scope="row">PC-MLSA</th><td>64.780</td><td>53.859</td><td>52.626</td><td>53.685</td><td>56.905</td><td>59.981</td><td>63.764</td><td>53.573</td><td>50.455</td><td>51.996</td><td>52.433</td><td>56.222</td><td>51.279</td><td>52.281</td><td>51.828</td><td>51.276</td><td>55.966</td><td>17/17</td><td>17/0/0</td><td>+30.06</td><td>14.6</td></tr>
+<tr><th scope="row">PC-DSA</th><td>49.359</td><td>49.327</td><td>50.266</td><td>50.334</td><td>50.184</td><td>49.489</td><td>47.329</td><td>49.979</td><td>49.947</td><td>50.013</td><td>50.331</td><td>50.385</td><td>49.933</td><td>50.103</td><td>50.119</td><td>49.941</td><td>49.655</td><td>17/17</td><td>17/0/0</td><td>+35.13</td><td>19.9</td></tr>
+<tr><th scope="row">PC-MDSA</th><td>61.440</td><td>51.383</td><td>51.461</td><td>50.723</td><td>55.645</td><td>53.517</td><td>66.412</td><td>50.465</td><td>50.047</td><td>50.690</td><td>51.539</td><td>55.749</td><td>51.870</td><td>51.517</td><td>51.795</td><td>50.640</td><td>54.591</td><td>17/17</td><td>17/0/0</td><td>+31.44</td><td>16.1</td></tr>
+<tr><th scope="row">PC-MMDSA</th><td>57.143</td><td>50.333</td><td>50.736</td><td>50.965</td><td>52.223</td><td>56.160</td><td>56.053</td><td>50.498</td><td>49.873</td><td>50.444</td><td>50.825</td><td>52.568</td><td>51.758</td><td>51.951</td><td>51.644</td><td>51.191</td><td>50.814</td><td>17/17</td><td>17/0/0</td><td>+32.86</td><td>17.0</td></tr>
+<tr class="family"><th colspan="22">Uncertainty</th></tr>
+<tr><th scope="row">DeepGini</th><td>97.737</td><td>83.680</td><td>77.158</td><td>88.724</td><td>86.894</td><td>81.231</td><td>82.766</td><td>82.697</td><td>54.753</td><td>70.062</td><td>87.760</td><td>86.012</td><td>62.104</td><td>51.635</td><td>49.647</td><td>50.283</td><td>84.342</td><td>17/17</td><td>17/0/0</td><td>+9.79</td><td>8.1</td></tr>
+<tr><th scope="row">MaxP</th><td>97.743</td><td>83.678</td><td>77.144</td><td>88.716</td><td>86.872</td><td>81.546</td><td>83.016</td><td>82.871</td><td>54.753</td><td>70.042</td><td>87.755</td><td>86.064</td><td>62.090</td><td>51.633</td><td>49.646</td><td>50.310</td><td>84.373</td><td>17/17</td><td>17/0/0</td><td>+9.74</td><td>8.1</td></tr>
+<tr><th scope="row">Margin</th><td>97.755</td><td>83.867</td><td>77.182</td><td>88.764</td><td>87.010</td><td>83.117</td><td>83.495</td><td>83.048</td><td>54.748</td><td>70.103</td><td>87.790</td><td>86.344</td><td>61.888</td><td>51.730</td><td>49.768</td><td>50.397</td><td>84.500</td><td>17/17</td><td>17/0/0</td><td>+9.55</td><td>6.6</td></tr>
+<tr><th scope="row">Entropy</th><td>97.662</td><td>83.922</td><td>77.821</td><td>88.669</td><td>86.222</td><td>79.737</td><td>81.799</td><td>82.241</td><td>54.754</td><td>70.795</td><td>87.729</td><td>84.956</td><td>62.470</td><td>52.037</td><td>50.796</td><td>50.255</td><td>83.563</td><td>17/17</td><td>17/0/0</td><td>+9.91</td><td>7.9</td></tr>
+<tr><th scope="row">LOF</th><td>90.745</td><td>78.672</td><td>71.080</td><td>70.485</td><td>56.455</td><td>75.723</td><td>58.473</td><td>72.381</td><td>54.234</td><td>66.021</td><td>68.386</td><td>55.287</td><td>74.225</td><td>71.869</td><td>59.954</td><td>65.050</td><td>50.708</td><td>17/17</td><td>17/0/0</td><td>+17.89</td><td>10.7</td></tr>
+<tr><th scope="row">FAST</th><td>96.563</td><td>81.963</td><td>76.782</td><td>86.633</td><td>80.638</td><td>79.090</td><td>82.799</td><td>80.951</td><td>55.045</td><td>70.613</td><td>85.606</td><td>79.036</td><td>64.065</td><td>51.541</td><td>49.300</td><td>49.135</td><td>77.294</td><td>17/17</td><td>17/0/0</td><td>+11.58</td><td>10.4</td></tr>
+<tr><th scope="row">NNS</th><td>97.639</td><td>80.632</td><td>75.795</td><td>88.539</td><td>86.977</td><td>80.533</td><td>81.973</td><td>82.667</td><td>53.877</td><td>70.241</td><td>87.557</td><td>86.248</td><td>60.482</td><td>58.309</td><td>54.417</td><td>53.420</td><td>84.560</td><td>17/17</td><td>17/0/0</td><td>+9.41</td><td>7.6</td></tr>
+<tr class="family"><th colspan="22">Mechanism</th></tr>
+<tr><th scope="row">NSS</th><td>46.775</td><td>57.026</td><td>53.434</td><td>54.089</td><td>67.366</td><td>–</td><td>–</td><td>45.836</td><td>51.961</td><td>53.486</td><td>55.290</td><td>67.412</td><td>47.627</td><td>59.214</td><td>54.407</td><td>56.643</td><td>69.057</td><td>15/17</td><td>15/0/0</td><td>+28.18</td><td>14.6</td></tr>
+<tr><th scope="row">ATS</th><td>93.467</td><td>69.282</td><td>67.073</td><td>81.997</td><td>82.623</td><td>78.127</td><td>83.397</td><td>80.449</td><td>53.583</td><td>62.795</td><td>81.414</td><td>81.133</td><td>60.799</td><td>56.327</td><td>54.176</td><td>58.088</td><td>79.888</td><td>17/17</td><td>17/0/0</td><td>+12.90</td><td>10.5</td></tr>
+<tr><th scope="row">RTS</th><td>86.419</td><td>77.565</td><td>70.658</td><td>79.881</td><td>–</td><td>–</td><td>–</td><td>77.068</td><td>58.897</td><td>65.144</td><td>78.903</td><td>–</td><td>65.774</td><td>61.088</td><td>50.315</td><td>45.908</td><td>–</td><td>12/17</td><td>12/0/0</td><td>+15.02</td><td>11.8</td></tr>
+<tr><th scope="row">CertPri</th><td>97.767</td><td>82.198</td><td>72.709</td><td>88.930</td><td>–</td><td>–</td><td>–</td><td>83.013</td><td>53.238</td><td>65.595</td><td>87.879</td><td>–</td><td>61.765</td><td>48.769</td><td>48.951</td><td>52.219</td><td>–</td><td>12/17</td><td>12/0/0</td><td>+12.91</td><td>10.3</td></tr>
+<tr><th scope="row">PRIMA</th><td>96.597</td><td>85.415</td><td>70.038</td><td>82.483</td><td>–</td><td>–</td><td>–</td><td>81.949</td><td>54.911</td><td>66.356</td><td>82.064</td><td>–</td><td>61.681</td><td>59.479</td><td>56.371</td><td>58.559</td><td>–</td><td>12/17</td><td>12/0/0</td><td>+11.83</td><td>7.9</td></tr>
+<tr><th scope="row">DATIS<sub>r</sub></th><td>95.064</td><td>81.452</td><td>75.743</td><td>81.832</td><td>85.932</td><td>82.771</td><td>80.190</td><td>86.267</td><td>53.839</td><td>69.980</td><td>80.138</td><td>85.161</td><td>51.802</td><td>58.758</td><td>54.923</td><td>47.669</td><td>83.511</td><td>17/17</td><td>17/0/0</td><td>+11.11</td><td>9.6</td></tr>
+<tr><th scope="row">DuFP</th><td>97.515</td><td>87.468</td><td>78.830</td><td>90.870</td><td>87.368</td><td>81.793</td><td>86.462</td><td>89.061</td><td>55.919</td><td>72.466</td><td>90.036</td><td>86.644</td><td>72.358</td><td>66.774</td><td>55.559</td><td>65.841</td><td>85.072</td><td>17/17</td><td>17/0/0</td><td>+5.52</td><td>2.8</td></tr>
+<tr class="ours"><th scope="row"><strong>ReMaP</strong></th><td><strong>98.593</strong></td><td><strong>91.640</strong></td><td><strong>89.997</strong></td><td><strong>91.231</strong></td><td><strong>88.510</strong></td><td><strong>86.965</strong></td><td><strong>94.586</strong></td><td><strong>92.226</strong></td><td><strong>64.443</strong></td><td><strong>84.719</strong></td><td><strong>90.313</strong></td><td><strong>88.247</strong></td><td><strong>79.652</strong></td><td><strong>75.172</strong></td><td><strong>72.280</strong></td><td>67.653</td><td><strong>87.656</strong></td><td>17/17</td><td>–</td><td>–</td><td>1.1</td></tr>
+</tbody>
+    </table>
+  </div>
+  <p class="note">Bold marks the highest APFD in each setting. W/T/L gives ReMaP’s wins, ties, and losses against each baseline. ΔAPFD is the mean APFD difference over shared settings.</p>
+</section>
+
+<section id="rq2" aria-labelledby="rq2-title">
+  <h2 class="section-heading" id="rq2-title">RQ2 - Test input selection</h2>
+  <p>ReMaP attains the highest test-relative coverage (TRC), including ties, in 125 of 136 combinations of datasets, conditions, and labeling budgets. For budgets from 1% to 10%, it does so in 64 of 68 combinations.</p>
+  <figure class="paper-figure">
+  <a class="figure-frame" href="assets/trc-selection.png" title="Open the full-size figure">
+    <img src="assets/trc-selection.png" width="2000" height="708" alt="Test-relative coverage curves at different labeling budgets. Purple curves denote ReMaP across nominal, corrupted, and adversarial inputs." loading="lazy">
+  </a>
+  <figcaption><strong>Test-relative coverage by labeling budget.</strong> The rows show nominal, corrupted, and adversarial inputs, respectively. ReMaP is shown in purple.</figcaption>
+</figure>
+</section>
+
+<section id="rq3" aria-labelledby="rq3-title">
+  <h2 class="section-heading" id="rq3-title">RQ3 - Prioritization efficiency</h2>
+  <p>End-to-end prioritization takes 1 min 18 s to 18 min 15 s across the seven datasets. Reference feature extraction accounts for most of the additional cost. Extracted training features can be reused across input conditions.</p>
+  <h3 class="subheading">Time cost of test input prioritization</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Time cost of test input prioritization">
+    <table class="result-table">
+      <caption class="sr-only">Time cost of test input prioritization</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">MNIST</th><th scope="col">Fashion</th><th scope="col">CIFAR-10</th><th scope="col">SVHN</th><th scope="col">ImageNet-100</th><th scope="col">ModelNet40</th><th scope="col">ESC-50</th></tr></thead>
+      <tbody>
+<tr class="family"><th colspan="8">Coverage</th></tr>
+<tr><th scope="row">NAC-CTM</th><td>3.36 s</td><td>8.19 s</td><td>4.42 s</td><td>1 m 3 s</td><td>24.15 s</td><td>5.77 s</td><td>15.19 s</td></tr>
+<tr><th scope="row">NAC-CAM</th><td>1.79 s</td><td>7.04 s</td><td>7.92 s</td><td>13 m 39 s</td><td>22.38 s</td><td>6.45 s</td><td>13.37 s</td></tr>
+<tr><th scope="row">KMNC-CTM</th><td>2 m 9 s</td><td>11 m 47 s</td><td>12 m 9 s</td><td>3 h 49 m</td><td>5 m 55 s</td><td>7 m 8 s</td><td>3 m 4 s</td></tr>
+<tr><th scope="row">KMNC-CAM</th><td>34 m 28 s</td><td>2 h 18 m</td><td>2 h 6 m</td><td>&gt;100 h</td><td>&gt;10 h</td><td>23 m 42 s</td><td>3 m 36 s</td></tr>
+<tr class="family"><th colspan="8">Surprise</th></tr>
+<tr><th scope="row">LSA</th><td>55.08 s</td><td>59.61 s</td><td>52.05 s</td><td>26 m 27 s</td><td>6 m 55 s</td><td>28.47 s</td><td>46.58 s</td></tr>
+<tr><th scope="row">PC-LSA</th><td>9.35 s</td><td>17.26 s</td><td>14.65 s</td><td>3 m 47 s</td><td>5 m 42 s</td><td>21.34 s</td><td>52.84 s</td></tr>
+<tr><th scope="row">PC-MLSA</th><td>18.49 s</td><td>16.10 s</td><td>13.83 s</td><td>2 m 26 s</td><td>5 m 42 s</td><td>22.00 s</td><td>59.07 s</td></tr>
+<tr><th scope="row">PC-DSA</th><td>4 m 30 s</td><td>23 m 23 s</td><td>17 m 39 s</td><td>9 h 52 m</td><td>7 m 40 s</td><td>2 m 45 s</td><td>56.45 s</td></tr>
+<tr><th scope="row">PC-MDSA</th><td>7.06 s</td><td>31.99 s</td><td>31.94 s</td><td>25 m 49 s</td><td>5 m 27 s</td><td>52.91 s</td><td>2 m 58 s</td></tr>
+<tr><th scope="row">PC-MMDSA</th><td>15.20 s</td><td>46.02 s</td><td>44.66 s</td><td>29 m 8 s</td><td>5 m 54 s</td><td>1 m 25 s</td><td>5 m 39 s</td></tr>
+<tr class="family"><th colspan="8">Uncertainty</th></tr>
+<tr><th scope="row">DeepGini</th><td>3.21 s</td><td>0.03 s</td><td>0.03 s</td><td>0.06 s</td><td>0.02 s</td><td>0.01 s</td><td>0.01 s</td></tr>
+<tr><th scope="row">MaxP</th><td>0.01 s</td><td>0.03 s</td><td>0.02 s</td><td>0.06 s</td><td>0.01 s</td><td>0.01 s</td><td>0.01 s</td></tr>
+<tr><th scope="row">Margin</th><td>0.01 s</td><td>0.03 s</td><td>0.03 s</td><td>0.06 s</td><td>0.02 s</td><td>0.01 s</td><td>0.01 s</td></tr>
+<tr><th scope="row">Entropy</th><td>0.02 s</td><td>0.03 s</td><td>0.03 s</td><td>0.06 s</td><td>0.02 s</td><td>0.01 s</td><td>0.01 s</td></tr>
+<tr><th scope="row">LOF</th><td>1 m 55 s</td><td>1 m 59 s</td><td>1 m 23 s</td><td>3 m 46 s</td><td>8 m 28 s</td><td>0.39 s</td><td>0.07 s</td></tr>
+<tr><th scope="row">FAST</th><td>58.80 s</td><td>7.10 s</td><td>6.83 s</td><td>15 m 24 s</td><td>46 m 55 s</td><td>11.53 s</td><td>1 m 21 s</td></tr>
+<tr><th scope="row">NNS</th><td>4.08 s</td><td>4.63 s</td><td>4.05 s</td><td>12.4 s</td><td>1.03 s</td><td>0.27 s</td><td>0.05 s</td></tr>
+<tr class="family"><th colspan="8">Mechanism</th></tr>
+<tr><th scope="row">NSS</th><td>9.05 s</td><td>4.86 s</td><td>5.09 s</td><td>12.4 s</td><td>1 m 54 s</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">ATS</th><td>2.12 s</td><td>9.44 s</td><td>10.50 s</td><td>1 m 29 s</td><td>43 m 3 s</td><td>5 m 33 s</td><td>22.92 s</td></tr>
+<tr><th scope="row">RTS</th><td>4 m 37 s</td><td>10 m 12 s</td><td>11 m 25 s</td><td>36 m 42 s</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">CertPri</th><td>5 m 56 s</td><td>15 m 6 s</td><td>15 m 37 s</td><td>53 m 3 s</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">PRIMA</th><td>1 h 2 m</td><td>31 m 54 s</td><td>48 m 23 s</td><td>1 h 11 m</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><th scope="row">DATIS<sub>r</sub></th><td>5.63 s</td><td>4.94 s</td><td>5.64 s</td><td>14.21 s</td><td>4 m 57 s</td><td>16.85 s</td><td>48.61 s</td></tr>
+<tr><th scope="row">DuFP</th><td>11.38 s</td><td>13.87 s</td><td>12.40 s</td><td>38.08 s</td><td>5 m 43 s</td><td>17.16 s</td><td>53.10 s</td></tr>
+<tr class="ours"><th scope="row"><strong>ReMaP</strong></th><td><strong>6 m 52 s</strong></td><td><strong>6 m 44 s</strong></td><td><strong>5 m 47 s</strong></td><td><strong>10 m 8 s</strong></td><td><strong>18 m 15 s</strong></td><td><strong>2 m 0 s</strong></td><td><strong>1 m 18 s</strong></td></tr>
+</tbody>
+    </table>
+  </div>
+  <p class="table-hint">Times cover the complete prioritization process. Dashes indicate unavailable measurements.</p>
+</section>
+
+<section id="rq4" aria-labelledby="rq4-title">
+  <h2 class="section-heading" id="rq4-title">RQ4 - Ablation study</h2>
+  <p>The study examines uncertainty fusion, reference-space geometry, reference model choice, and the reliability exponent.</p>
+  <h3 class="subheading">Reference-guided uncertainty fusion</h3>
+  <p>Averaged over 17 settings, ReMaP improves APFD by 5.592 points over DUT-only scoring and 1.675 points over RM-only scoring.</p>
+  <figure class="paper-figure">
+  <a class="figure-frame" href="assets/fusion-ablation.png" title="Open the full-size figure">
+    <img src="assets/fusion-ablation.png" width="2200" height="896" alt="APFD differences between ReMaP and its DUT-only and reference-only variants across the seven datasets, with an overall average." loading="lazy">
+  </a>
+  <figcaption><strong>Reliability-guided fusion.</strong> Positive differences indicate that ReMaP outperforms the corresponding single-signal variant.</figcaption>
+</figure>
+  <h3 class="subheading">Reference geometry adaptation</h3>
+  <p>The full configuration has a mean APFD of 84.934. Disabling both geometry adaptations reduces it to 84.444.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="APFD with cross-space alignment and within-class isotropization ablated">
+    <table class="result-table">
+      <caption>APFD with cross-space alignment and within-class isotropization ablated</caption>
+      <thead><tr><th scope="col" rowspan="2">Variant</th><th scope="colgroup" colspan="3">MNIST</th><th scope="colgroup" colspan="3">Fashion</th><th scope="colgroup" colspan="3">CIFAR-10</th><th scope="colgroup" colspan="3">SVHN</th><th scope="colgroup" colspan="3">ImageNet-100</th><th scope="colgroup" colspan="1">ModelNet40</th><th scope="colgroup" colspan="1">ESC-50</th><th scope="col" rowspan="2">Avg.</th></tr><tr><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Nom.</th></tr></thead>
+      <tbody>
+<tr><th scope="row">ReMaP (w/o CSA)</th><td>98.319</td><td><strong>92.564</strong></td><td>79.559</td><td>91.418</td><td><strong>64.643</strong></td><td>75.002</td><td>89.974</td><td>84.608</td><td>72.261</td><td>91.139</td><td>90.178</td><td>66.909</td><td>88.290</td><td>87.960</td><td>87.645</td><td>86.782</td><td>94.582</td><td>84.814</td></tr>
+<tr><th scope="row">ReMaP (w/o WCI)</th><td>98.064</td><td>90.825</td><td>79.378</td><td>91.382</td><td>63.521</td><td>75.102</td><td>89.950</td><td>84.487</td><td>72.243</td><td>91.163</td><td>90.303</td><td>67.079</td><td>88.286</td><td>87.871</td><td>86.628</td><td><strong>86.965</strong></td><td>94.181</td><td>84.555</td></tr>
+<tr><th scope="row">ReMaP (w/o Both)</th><td>98.125</td><td>90.979</td><td>79.288</td><td>91.253</td><td>63.352</td><td>74.824</td><td>89.907</td><td>84.206</td><td>72.214</td><td>91.089</td><td>90.196</td><td>66.588</td><td>88.017</td><td>87.645</td><td>87.023</td><td>86.723</td><td>94.123</td><td>84.444</td></tr>
+<tr class="ours"><th scope="row"><strong>ReMaP</strong></th><td><strong>98.593</strong></td><td>92.226</td><td><strong>79.652</strong></td><td><strong>91.640</strong></td><td>64.443</td><td><strong>75.172</strong></td><td><strong>89.997</strong></td><td><strong>84.719</strong></td><td><strong>72.280</strong></td><td><strong>91.231</strong></td><td><strong>90.313</strong></td><td><strong>67.653</strong></td><td><strong>88.510</strong></td><td><strong>88.247</strong></td><td><strong>87.656</strong></td><td><strong>86.965</strong></td><td><strong>94.586</strong></td><td><strong>84.934</strong></td></tr>
+</tbody>
+    </table>
+  </div>
+  <h3 class="subheading">Choice of reference model</h3>
+  <p>Four pretrained image reference models yield similar mean APFD. The largest difference between their mean scores is 0.230 points.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="APFD with alternative image reference models">
+    <table class="result-table">
+      <caption>APFD with alternative image reference models</caption>
+      <thead><tr><th scope="col" rowspan="2">Variant</th><th scope="colgroup" colspan="3">MNIST</th><th scope="colgroup" colspan="3">Fashion</th><th scope="colgroup" colspan="3">CIFAR-10</th><th scope="colgroup" colspan="3">SVHN</th><th scope="colgroup" colspan="3">ImageNet-100</th><th scope="col" rowspan="2">Avg.</th></tr><tr><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th></tr></thead>
+      <tbody>
+<tr><th scope="row">ReMaP (DINOv2)</th><td>98.327</td><td>91.045</td><td>79.307</td><td>90.643</td><td>64.900</td><td>74.286</td><td>90.007</td><td>85.006</td><td>72.286</td><td>90.880</td><td>90.071</td><td>66.082</td><td>89.231</td><td>89.088</td><td>88.488</td><td>83.976</td></tr>
+<tr><th scope="row">ReMaP (SigLIP)</th><td>97.870</td><td><strong>92.590</strong></td><td><strong>79.761</strong></td><td>90.838</td><td>65.091</td><td>74.586</td><td>90.013</td><td>84.651</td><td>72.258</td><td>91.079</td><td><strong>90.315</strong></td><td>67.390</td><td>89.219</td><td>89.025</td><td>88.403</td><td><strong>84.206</strong></td></tr>
+<tr><th scope="row">ReMaP (Sup. ViT)</th><td>98.166</td><td>91.711</td><td>78.959</td><td>90.930</td><td><strong>65.630</strong></td><td>74.798</td><td><strong>90.052</strong></td><td><strong>85.230</strong></td><td><strong>72.317</strong></td><td>90.915</td><td>90.113</td><td>66.096</td><td><strong>89.692</strong></td><td><strong>89.375</strong></td><td><strong>88.523</strong></td><td>84.167</td></tr>
+<tr class="ours"><th scope="row"><strong>ReMaP (CLIP)</strong></th><td><strong>98.593</strong></td><td>92.226</td><td>79.652</td><td><strong>91.640</strong></td><td>64.443</td><td><strong>75.172</strong></td><td>89.997</td><td>84.719</td><td>72.280</td><td><strong>91.231</strong></td><td>90.313</td><td><strong>67.653</strong></td><td>88.510</td><td>88.247</td><td>87.656</td><td>84.155</td></tr>
+<tr><th scope="row">Max.–Min.</th><td>0.723</td><td>1.545</td><td>0.802</td><td>0.997</td><td>1.187</td><td>0.886</td><td>0.055</td><td>0.579</td><td>0.059</td><td>0.351</td><td>0.244</td><td>1.571</td><td>1.182</td><td>1.128</td><td>0.867</td><td>0.230</td></tr>
+</tbody>
+    </table>
+  </div>
+  <h3 class="subheading">Reliability exponent</h3>
+  <p>The main experiments use <em>p</em> = 4. The mean APFD across the four examined values varies by 0.474 points.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="APFD at different values of the reliability exponent p">
+    <table class="result-table">
+      <caption>APFD at different values of the reliability exponent p</caption>
+      <thead><tr><th scope="col" rowspan="2">Variant</th><th scope="colgroup" colspan="3">MNIST</th><th scope="colgroup" colspan="3">Fashion</th><th scope="colgroup" colspan="3">CIFAR-10</th><th scope="colgroup" colspan="3">SVHN</th><th scope="colgroup" colspan="3">ImageNet-100</th><th scope="colgroup" colspan="1">ModelNet40</th><th scope="colgroup" colspan="1">ESC-50</th><th scope="col" rowspan="2">Avg.</th></tr><tr><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Corr.</th><th scope="col">Adv.</th><th scope="col">Nom.</th><th scope="col">Nom.</th></tr></thead>
+      <tbody>
+<tr><th scope="row">ReMaP (p=1)</th><td>98.517</td><td>91.827</td><td><strong>79.698</strong></td><td>91.407</td><td><strong>65.222</strong></td><td><strong>75.899</strong></td><td><strong>89.999</strong></td><td>84.712</td><td><strong>72.291</strong></td><td>89.546</td><td>88.154</td><td><strong>70.353</strong></td><td>87.625</td><td>87.418</td><td>87.186</td><td>87.200</td><td>94.556</td><td>84.801</td></tr>
+<tr><th scope="row">ReMaP (p=2)</th><td>98.542</td><td>91.972</td><td>79.684</td><td>91.624</td><td>65.042</td><td>75.727</td><td><strong>89.999</strong></td><td>84.717</td><td>72.289</td><td>91.045</td><td>89.989</td><td>69.449</td><td>88.050</td><td>87.830</td><td>87.476</td><td><strong>87.269</strong></td><td>94.573</td><td><strong>85.016</strong></td></tr>
+<tr class="ours"><th scope="row"><strong>ReMaP (p=4)</strong></th><td>98.593</td><td>92.226</td><td>79.652</td><td><strong>91.640</strong></td><td>64.443</td><td>75.172</td><td>89.997</td><td><strong>84.719</strong></td><td>72.280</td><td><strong>91.231</strong></td><td><strong>90.313</strong></td><td>67.653</td><td>88.510</td><td>88.247</td><td><strong>87.656</strong></td><td>86.965</td><td><strong>94.586</strong></td><td>84.934</td></tr>
+<tr><th scope="row">ReMaP (p=8)</th><td><strong>98.675</strong></td><td><strong>92.599</strong></td><td>79.571</td><td>91.011</td><td>62.720</td><td>73.558</td><td>89.985</td><td>84.689</td><td>72.249</td><td>90.974</td><td>90.115</td><td>66.092</td><td><strong>88.680</strong></td><td><strong>88.332</strong></td><td>87.382</td><td>86.006</td><td>94.569</td><td>84.542</td></tr>
+</tbody>
+    </table>
+  </div>
+</section>
+
+<section id="reproduce" aria-labelledby="reproduce-title">
+  <h2 class="section-heading" id="reproduce-title">Reproduce ReMaP</h2>
+  <p><strong>GitHub</strong> hosts the implementation and instructions for running experiments. <strong>Hugging Face</strong> hosts the reproducibility resources, including datasets and pretrained models.</p>
+  <div class="resources">
+    <a class="resource-button" href="https://github.com/Ryan-LHR/ReMaP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>Code</a>
+    <a class="resource-button" href="https://huggingface.co/datasets/haoran1999/ReMaP-Reproducibility-Resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Hugging Face</a>
+  </div>
+</section>
+
+<section id="citation" aria-labelledby="citation-title">
+  <h2 class="section-heading" id="citation-title">Citation</h2>
+  <div class="citation-box">
+    <div class="citation-bar">
+      <span>ReMaP manuscript</span>
+      <button type="button" aria-label="Copy ReMaP BibTeX" aria-live="polite">Copy BibTeX</button>
+    </div>
+    <pre><code>@unpublished{remap,
+  title  = {From Self-Assessment to Reference Guidance: Test Input Prioritization for DNNs with Foundation Models},
+  author = {Haoran Li and Entong Liu and Shihai Wang and Jialuo Chen and Guiren Zhan and Wenjing Zhu and Jiahou Li and Lunjie Gao},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap"><span>ReMaP</span><a href="#top">Back to top</a></div></footer>
+</body>
+</html>
