@@ -34,7 +34,7 @@ def prioritize_by_remap(
     """
 
     '(1) Setup'
-    y_train, y_cand = get_labels_and_classes(args, model_name, train_loader, cand_loader)
+    y_train, _ = get_labels_and_classes(args, model_name, train_loader, cand_loader)
     num_classes = np.unique(y_train).size
     pred_labels_cand = np.array([t.cpu() for t in cand_labels])
 
@@ -73,19 +73,24 @@ def prioritize_by_remap(
     beta, omega = load_hparams(args, teacher_name, model_name, cov, alpha, beta_raw, omega_raw,
                                teacher_train, student_train, y_train, num_classes)
 
-    '(4) Process the reference feature'
+    '(5) Estimate global reliability'
+    if fuse == 'rel':
+        global_r = load_reliability(args, teacher_name, model_name, cov, alpha, beta, omega,
+                                    int(getattr(args, 'seed', 0) or 0),
+                                    teacher_train, student_train, y_train, num_classes)
+
+    '(6) Per-space uncertainty and local certainty'
     teacher_train, teacher_cand = prepare_space(
         teacher_train, y_train, [teacher_train, teacher_cand],
         student_train, beta, cov, 'reference', omega)
 
-    '(5) Per-space uncertainty and local certainty'
     sigma_s = compute_uncertainty(
         student_train, student_cand, y_train, pred_labels_cand, num_classes, alpha)
     sigma_t, local_ct = compute_uncertainty(
         teacher_train, teacher_cand, y_train, pred_labels_cand, num_classes, alpha,
         return_certainty=True)
 
-    '(6) Trust-gated fusion'
+    '(7) Trust-gated fusion'
     zs = zscore(sigma_s)
     zt = zscore(sigma_t)
     # Fusion
@@ -98,9 +103,6 @@ def prioritize_by_remap(
         relpow = try_get_param(args.method, "relpow", float, 4.0)  # reliability exponent p
         trust = try_get_param(args.method, "trust", str, "global")  # tau combination form
 
-        global_r = load_reliability(args, teacher_name, model_name, cov, alpha, beta, omega,
-                                    int(getattr(args, 'seed', 0) or 0),
-                                    teacher_train, student_train, y_train, num_classes)
         effe_trust = compute_effective_trust(global_r, local_ct, relpow, trust)
         print(f"  teacher reliability r={global_r:.4f}, g=r^{relpow}={global_r ** relpow:.4f}, trust={trust}")
 
@@ -109,6 +111,6 @@ def prioritize_by_remap(
     else:
         raise ValueError(f"Fuse type {fuse} not found!")
 
-    '(7) Prioritization'  # higher score represents more fault-likely
+    '(8) Prioritization'  # higher score represents more fault-likely
     order = np.argsort(score)[::-1]
     return order

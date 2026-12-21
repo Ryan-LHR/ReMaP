@@ -75,14 +75,14 @@ def compute_global_reliability(features_train, truths_train, num_classes, alpha,
     return float(global_r)
 
 
-def compute_effective_trust(global_r, local_ct, relpow, form='mult'):
+def compute_effective_trust(global_r, local_ct, relpow, form='global'):
     """
     Effective trust.
     """
     if form == 'local':  # gate quantity only (drop global reliability r)
         return local_ct
     g = global_r ** relpow
-    if form == 'mult':  # tau = g * kappa (default: logical conjunction)
+    if form == 'mult':  # tau = g * kappa
         return g * local_ct
     if form == 'min':  # soft-AND
         return np.minimum(g, local_ct)
