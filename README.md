@@ -1,9 +1,11 @@
 # ReMaP - Official Implementation
 
-![Paper](https://img.shields.io/badge/Paper-To%20Be%20Released-00629B?style=flat) ![DOI](https://img.shields.io/badge/DOI-To%20Be%20Updated-00629B?style=flat) [![GitHub](https://img.shields.io/badge/GitHub-ReMaP-B45309?logo=github&logoColor=white&style=flat)](https://github.com/Ryan-LHR/ReMaP) [![Resources](https://img.shields.io/badge/Resources-Hugging%20Face-21A1EC?logo=huggingface&logoColor=white&style=flat)](https://huggingface.co/datasets/haoran1999/ReMaP-Reproducibility-Resources) [![Website](https://img.shields.io/badge/%20-Website-A74B76?style=flat&labelColor=555&logo=githubpages&logoColor=white)](https://ryan-lhr.github.io/ReMaP/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
+[![arXiv 2612.41989](https://img.shields.io/badge/arXiv-2612.41989-B31B1B?style=flat&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.41989) [![GitHub](https://img.shields.io/badge/%20-GitHub-B45309?logo=github&logoColor=white&labelColor=555&style=flat)](https://github.com/Ryan-LHR/ReMaP) [![Resources](https://img.shields.io/badge/Resources-Hugging%20Face-21A1EC?logo=huggingface&logoColor=white&style=flat)](https://huggingface.co/datasets/haoran1999/ReMaP-Reproducibility-Resources) [![Website](https://img.shields.io/badge/%20-Website-A74B76?style=flat&labelColor=555&logo=githubpages&logoColor=white)](https://ryan-lhr.github.io/ReMaP/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
 
 This repository contains the implementation of ReMaP (**Re**ference **M**odel **a**udited **P**rioritization), a test input prioritization method for DNNs proposed in our paper:
 **From Self-Assessment to Reference Guidance: Test Input Prioritization for DNNs with Foundation Models.**
+
+The [arXiv preprint](https://arxiv.org/abs/2612.41989) is available online.
 
 ![Overview of ReMaP](figures/remap_overview.png)
 
@@ -196,12 +198,16 @@ To support an entirely new modality, configure the following components:
 
 ## Citation
 
+Please cite the arXiv preprint:
+
 ```bibtex
-@article{remap,
-  title   = {From Self-Assessment to Reference Guidance: Test Input Prioritization for DNNs with Foundation Models},
-  author  = {To be updated},
-  journal = {To be updated},
-  year    = {2026},
-  note    = {Paper information will be added after publication}
+@misc{li2026selfassessmentreferenceguidancetest,
+      title={From Self-Assessment to Reference Guidance: Test Input Prioritization for DNNs with Foundation Models},
+      author={Haoran Li and Entong Liu and Shihai Wang and Jialuo Chen and Guiren Zhan and Wenjing Zhu and Jiahou Li and Lunjie Gao},
+      year={2026},
+      eprint={2612.41989},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2612.41989},
 }
 ```
